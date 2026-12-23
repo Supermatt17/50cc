@@ -2922,9 +2922,12 @@ function dragUpdate(dt){
 /* ---------- défis : courses contre des rivaux, livraisons ---------- */
 var RCATS=[{id:"50",n:"50 cc",max:50},{id:"70",n:"50-70 cc",max:70},{id:"80",n:"70-80 cc",max:80},{id:"90",n:"80-90 cc",max:90},{id:"100",n:"90-100 cc",max:100},{id:"open",n:"+100 cc",max:null}];
 var RIVALS=[
-  {n:"Noé",d:"Teckel d'origine, carbu encrassé",pw:2.3,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[2,10]},
-  {n:"Jules",d:"Teckel d'origine, filtre à air neuf",pw:2.75,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[5,20]},
-  {n:"Lucas",d:"Bolide d'origine, encore bridé",cvt:1,pw:3.4,peak:8000,lim:9500,cvtTop:13.5,cvtLow:39,varRpm:8000,kg:87,cat:"50",bet:[5,25]},
+  {n:"Noé",d:"Teckel d'origine, carbu encrassé",pw:2.3,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[5,30]},
+  {n:"Jules",d:"Teckel d'origine, filtre à air neuf",pw:2.75,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[10,40]},
+  {n:"Marcel",d:"Vieille 50 à boîte d'origine, pneus lisses",pw:3.9,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[10,60]},
+  {n:"Léa",d:"Mob d'origine, variateur fatigué",pw:4.5,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[15,80]},
+  {n:"Hugo",d:"Scooter d'origine à moitié débridé",pw:5.0,peak:8000,lim:9500,pig:14,cour:53,kg:80,cat:"50",bet:[20,100]},
+  {n:"Lucas",d:"Bolide d'origine, encore bridé",cvt:1,pw:3.4,peak:8000,lim:9500,cvtTop:13.5,cvtLow:39,varRpm:8000,kg:87,cat:"50",bet:[10,50]},
   {n:"Inès",d:"Bolide 50, pot Stravo, variateur Corvelli",cvt:1,pw:6.5,peak:10000,lim:12000,cvtTop:12.24,cvtLow:39,varRpm:9300,kg:86,cat:"50",bet:[10,50]},
   {n:"Kévin",d:"50 d'origine, pot d'origine",pw:7,peak:9000,lim:11000,pig:14,cour:53,kg:98,cat:"50",bet:[10,50]},
   {n:"Sacha",d:"50 Cylindra fonte, pot Tsunaki, couronne 56",pw:8.5,peak:10000,lim:12000,pig:14,cour:56,kg:98,cat:"50",bet:[15,75]},
@@ -2959,17 +2962,7 @@ RIVALS.forEach(function(r){for(var i=0;i<RCATS.length;i++)if(RCATS[i].id===r.cat
 var JOBS=[
   {n:"Colis chez le voisin",d:1000,T:75,pay:20},
   {n:"Pièces pour le garage du village",d:3000,T:175,pay:50},
-  {n:"Livraison express",d:5000,T:240,pay:75},
-  /* défis propres à chaque nouveau véhicule : faisables d'origine, pour gagner ses premiers sous */
-  {veh:"dax",n:"Teckel · tournée du boulanger",d:2000,T:140,pay:25},
-  {veh:"dax",n:"Teckel · tour du lac",d:4000,T:265,pay:45},
-  {veh:"dax",n:"Teckel · course au marché",d:6000,T:390,pay:70},
-  {veh:"bart",n:"Bart 50 · courrier de la mairie",d:2000,T:120,pay:25},
-  {veh:"bart",n:"Bart 50 · rallye des anciennes",d:4000,T:225,pay:45},
-  {veh:"bart",n:"Bart 50 · tournée de campagne",d:6000,T:330,pay:70},
-  {veh:"mob",n:"Mob · journaux du matin",d:2000,T:128,pay:25},
-  {veh:"mob",n:"Mob · ravitaillement de la ferme",d:4000,T:250,pay:45},
-  {veh:"mob",n:"Mob · virée entre potes",d:6000,T:372,pay:70}];
+  {n:"Livraison express",d:5000,T:240,pay:75}];
 function simulate(rc){var me=Object.keys(rc).length===0,cvt=me?CVT():!!rc.cvt,WRs=WR;if(!me)WR=rc.cvt?0.23:0.31;var sv={};for(var k in CFG)sv[k]=CFG[k];for(var q in rc)CFG[q]=rc[q];if(!me){CFG.gears=null;CFG.prim=null;}CFG.over=rc.over||(rc.lim-rc.peak);CFG.spin=1;CFG.lowMul=CFG.midMul=CFG.advTq=1;
   var v=0,x=0,g=0,sh=0,t=0,dt=0.01,xs=[],gs=[],T=null,n=0,m=mass(),SHT=me?0.14:0.32;
   while(t<90&&x<470){var ov=overall(g),wr=v/WR*60/(2*Math.PI)*ov,r=Math.max(wr,CFG.peak*0.72),F=0;
@@ -3529,7 +3522,7 @@ function renderJobs(){applyBike();var c=SHOP.bikeCfg();$("jBudget").textContent=
   if(!RCAT)RCAT=myCat;var CT=$("jCats");CT.innerHTML="";RCATS.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="gb"+(RCAT===k.id?" main":"")+(myCat===k.id?" mine":"");b.textContent=k.n;b.setAttribute("aria-pressed",RCAT===k.id?"true":"false");b.onclick=function(){RCAT=k.id;renderJobs();};CT.appendChild(b);});
   var L=$("jRaces");L.innerHTML="";RIVALS.map(function(r,i){return {r:r,i:i,t:r.cat===RCAT?simulate(r).T:0};}).filter(function(o){return o.r.cat===RCAT;}).sort(function(a,b){return b.t-a.t;}).forEach(function(o){var r=o.r,i=o.i;var t=o.t*(r.cvt?1:RIVK),rT=t+0.3,mn=r.bet[0],mx=Math.max(r.bet[0],Math.round(r.bet[1]*0.5/5)*5);
     /* cote : plus l'adversaire est rapide par rapport à toi, plus ça rapporte */
-    var myT=mine?mine*(CVT()?1:RIVK):0;var odds=mine?Math.round(Math.max(1.2,Math.min(3,1.7+(myT-rT)*0.5))*10)/10:2;
+    var myT=mine?mine*(CVT()?1:RIVK):0;var odds=mine?Math.round(Math.max(r.cat==="50"?1.5:1.2,Math.min(3,1.7+(myT-rT)*0.5))*10)/10:2;   /* cote au moins ×1,5 contre les pilotes 50 cc */
     if(!(RBET[i]>=mn))RBET[i]=mn;RBET[i]=Math.min(RBET[i],mx);
     var d=document.createElement("div");d.className="jcard race";
     d.innerHTML='<div class="jtxt"><b></b><span class="jd"></span><span class="jt"></span></div><div class="raceFoot"><div class="bet"><button class="gb" type="button" aria-label="Baisser la mise">−</button><span class="betV"></span><button class="gb" type="button" aria-label="Monter la mise">+</button><button class="gb small" type="button">Min</button><button class="gb small" type="button">Max</button></div><button class="gb go" type="button">Défier</button></div><span class="jd gain"></span>';
@@ -3551,7 +3544,7 @@ function renderJobs(){applyBike();var c=SHOP.bikeCfg();$("jBudget").textContent=
   var WL=$("jWheel");WL.innerHTML="";WCS.forEach(function(w,i){
     WL.appendChild(dayLim(jobCard(w.n,"Tenir "+w.d+" m en roue arrière, un seul essai · ton record : "+fmt(S.whBest||0)+" m","Inscription "+w.fee+" € · gain "+w.lo+" à "+w.hi+" € selon ton chrono (référence "+fmt(wcRef(w.d),1)+" s)","Participer",function(){if(c.dead){$("jMsg").textContent="Ta machine ne démarre pas.";return;}if(!dayOk("wc"+i,DAYMAX.wc))return;if(SHOP.st.budget<w.fee){$("jMsg").textContent="Pas assez d'argent pour l'inscription.";return;}
       askConfirm(w.n+" ?","Inscription "+w.fee+" €. Passe la ligne de départ en roue arrière, puis tiens "+w.d+" m en un seul essai. "+w.pay+" € si tu le fais en "+fmt(wcRef(w.d),1)+" s, jusqu'à "+w.hi+" € si tu vas une fois et demie plus vite, "+w.lo+" € minimum.","S'inscrire",function(){SHOP.earn(-w.fee);SHOP.dayUse("wc"+i);show("road");startWheel(i);});}),"wc"+i,DAYMAX.wc));});
-  var J=$("jJobs");J.innerHTML="";JOBS.forEach(function(j,i){if(j.veh&&j.veh!==window.VEH)return;var need=j.d/j.T*3.6;
+  var J=$("jJobs");J.innerHTML="";JOBS.forEach(function(j,i){var need=j.d/j.T*3.6;
     J.appendChild(dayLim(jobCard(j.n,fmt(j.d/1000,0)+" km en "+mmss(j.T)+", soit "+fmt(need)+" km/h de moyenne","Paye "+j.pay+" €","Livrer",function(){if(c.dead){$("jMsg").textContent="Ta moto ne démarre pas.";return;}if(!dayOk("job"+i,DAYMAX.job))return;SHOP.dayUse("job"+i);show("road");startJob(i);}),"job"+i,DAYMAX.job));});}
 $("shBack").addEventListener("click",function(){show("garage");});
 $("bkBack").addEventListener("click",function(){show("garage");});
